@@ -20,7 +20,7 @@ bibliography: paper.bib
 
 # Summary
 
-`BayesianOrbitDetermination.jl` is an open-source Julia package for probabilistic orbit determination (OD) and covariance realism validation. It couples `DifferentialEquations.jl` [@rackauckas2017differentialequations] with the No-U-Turn Sampler (NUTS) in `Turing.jl` [@ge2018turing] to produce full posterior distributions over spacecraft states, alongside a converged Levenberg–Marquardt batch least-squares (BLS) estimator with Gauss–Newton covariance and an explicit convergence flag.
+`BayesianOrbitDetermination.jl` is an open-source Julia package for probabilistic orbit determination (OD) and covariance realism validation. It couples `DifferentialEquations.jl` [@rackauckas2017differentialequations] with the No-U-Turn Sampler (NUTS) in `Turing.jl` [@ge2018turing] to produce full posterior distributions over spacecraft states, alongside a converged Levenbergâ€“Marquardt batch least-squares (BLS) estimator with Gaussâ€“Newton covariance and an explicit convergence flag.
 
 The package addresses a specific gap in open-source astrodynamics: existing tools report point estimates with linearized covariances, but provide no built-in diagnostic to test whether those covariances are calibrated under sparse tracking conditions. `BayesianOrbitDetermination.jl` provides Mahalanobis $\chi^2$ goodness-of-fit tests, marginal interval coverage, simulation-based calibration (SBC) ranks with uniformity testing [@talts2018validating], and a covariance-whitened sampling option for ill-conditioned posteriors ($\kappa \sim 10^{10}$).
 
@@ -34,7 +34,7 @@ Under sparse ground-station tracking - a few short passes separated by hours - t
 
 # State of the field
 
-Open-source astrodynamics packages with orbit determination capabilities include Orekit (Java) [@orekit], `Astrodynamics.jl` (Julia) [citation:5], and `EphemerisSources.jl` (Julia) [citation:10]. Orekit is the most widely used open-source flight dynamics library and provides BLS estimation with linearized covariance. It does not provide Bayesian posterior sampling or covariance calibration diagnostics.
+Open-source astrodynamics packages with orbit determination capabilities include Orekit (Java) [@orekit], `Astrodynamics.jl` (Julia), and `EphemerisSources.jl` (Julia). Orekit is the most widely used open-source flight dynamics library and provides BLS estimation with linearized covariance. It does not provide Bayesian posterior sampling or covariance calibration diagnostics.
 
 `Astrodynamics.jl` provides a Julia framework for orbital mechanics, including propagation and optimization. It focuses on trajectory design and optimization rather than statistical inference on OD posteriors. `EphemerisSources.jl` addresses ephemeris sourcing and parsing, not orbit determination.
 
@@ -48,7 +48,7 @@ $$\mathbf{u}_0 = \mathbf{u}_{\text{BLS}} + s\,L\mathbf{z}, \qquad LL^T = P_{\tex
 
 where $\mathbf{u}_{\text{BLS}}$ and $P_{\text{BLS}}$ come from a converged BLS fit, and $s$ controls prior width in units of linearized standard deviations. This transform is the difference between a sampler that stalls and one that achieves zero divergences. The trade-off is that the prior is centered on the BLS estimate, making the posterior empirical-Bayes rather than prior-blind.
 
-**Dual estimators on identical data.** BLS and Bayesian estimation share the same force model, measurement model, and data. This ensures any comparison reflects the inference method, not differences in modeling. The BLS implementation includes a convergence flag tied to the optimizer’s stopping rule, without this, an unconverged fit can make the linearized covariance appear badly overconfident, which is an optimizer failure rather than a property of the Gauss–Newton approximation.
+**Dual estimators on identical data.** BLS and Bayesian estimation share the same force model, measurement model, and data. This ensures any comparison reflects the inference method, not differences in modeling. The BLS implementation includes a convergence flag tied to the optimizerâ€™s stopping rule, without this, an unconverged fit can make the linearized covariance appear badly overconfident, which is an optimizer failure rather than a property of the Gaussâ€“Newton approximation.
 
 **Measurement model and epoch handling.** For Satellite Laser Ranging (SLR), the CRD format reports ground-transmit epochs (epoch event 2). The parser converts each epoch to reception time before the two-way light-time solution. Applying the range model without this conversion inflates the CPF residual from 7.83 m to 39.5 m RMS. This convention was identified by diagnostic, not assumed.
 
@@ -56,7 +56,7 @@ where $\mathbf{u}_{\text{BLS}}$ and $P_{\text{BLS}}$ come from a converged BLS f
 
 # Research impact statement
 
-**Independent validation on real SLR data.** The package ingests 98 ILRS CRD v2 normal points to Starlette from Yarragadee (station 7090), 2025-06-09 to 2025-06-11, and agrees with the independent ILRS CPF ephemeris to **7.83 m RMS** (mean 4.15 m, max 19.1 m) over 2.74 days at 15–66° elevation [@pearlman2019ilrs; @ilrs_crd]. The light-time correction is 20.9 m RMS. This is a measurement-model validation on real tracking data, not a self-consistent simulation.
+**Independent validation on real SLR data.** The package ingests 98 ILRS CRD v2 normal points to Starlette from Yarragadee (station 7090), 2025-06-09 to 2025-06-11, and agrees with the independent ILRS CPF ephemeris to **7.83 m RMS** (mean 4.15 m, max 19.1 m) over 2.74 days at 15â€“66Â° elevation [@pearlman2019ilrs; @ilrs_crd]. The light-time correction is 20.9 m RMS. This is a measurement-model validation on real tracking data, not a self-consistent simulation.
 
 **Industry-standard cross-validation.** The numerical propagator is cross-validated against CNES Orekit 13.1.9: maximum position difference over 24 h is **1.2 mm for J2** and **2.8 mm for J2 + drag**. This establishes agreement with the most widely used open-source flight dynamics library at millimetre level for the force models covered.
 
